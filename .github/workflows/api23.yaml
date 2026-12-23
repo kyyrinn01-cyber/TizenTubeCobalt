@@ -19,7 +19,7 @@ jobs:
           echo "PYTHONPATH=$GITHUB_WORKSPACE" >> $GITHUB_ENV
       - name: Install GN
         run: |
-          wget https://chrome-infra-packages.appspot.com/dl/gn/gn/linux-amd64/+/latest -O gn.zip
+          wget https://chrome-infra-packages.appspot.com/dl/gn/gn/linux-amd64/+/r3styzkFvKVmVeEhMbNl8cuo4VnbgNICIzDE9SL6su8C -O gn.zip
           unzip gn.zip -d gn_bin
           sudo install -m 755 gn_bin/gn /usr/local/bin/gn
       - name: GN
