@@ -657,6 +657,9 @@ public class StarboardBridge {
   @SuppressWarnings("unused")
   @UsedByNative
   public int[] getSupportedHdrTypes() {
+    if (android.os.Build.VERSION.SDK_INT < 24) {
+      return new int[0];
+    }
     Display defaultDisplay = DisplayUtil.getDefaultDisplay();
     if (defaultDisplay == null) {
       return null;

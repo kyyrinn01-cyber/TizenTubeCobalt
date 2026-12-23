@@ -1,0 +1,60 @@
+name: api23
+on:
+  push:
+    branches: [api23]
+
+jobs:
+  android-arm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - uses: actions/checkout@v4
+      - name: Env
+        run: |
+          mkdir -p "$GITHUB_WORKSPACE/Android"
+          echo "ANDROID_HOME=$GITHUB_WORKSPACE/Android" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=" >> $GITHUB_ENV
+          echo "PYTHONPATH=$GITHUB_WORKSPACE" >> $GITHUB_ENV
+      - name: Install GN
+        run: |
+          wget https://chrome-infra-packages.appspot.com/dl/gn/gn/linux-amd64/+/latest -O gn.zip
+          unzip gn.zip -d gn_bin
+          sudo install -m 755 gn_bin/gn /usr/local/bin/gn
+      - name: GN
+        run: |
+          gn gen out/android-arm_gold --args='target_platform="android-arm" target_os="android" target_cpu="arm" build_type="gold" sb_api_version=15'
+          gn check out/android-arm_gold
+      - name: Dependencies
+        run: |
+          sudo apt update && sudo apt install -qqy --no-install-recommends \
+            bison clang libasound2-dev libgles2-mesa-dev libglib2.0-dev \
+            libxcomposite-dev libxi-dev libxrender-dev nasm ninja-build \
+            python3-venv ccache gcc-multilib g++-multilib libc6-dev-i386
+          bash ./starboard/tools/download_clang.sh
+          bash ./starboard/android/shared/download_sdk.sh
+      - name: Debug keystore
+        run: |
+          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+            mkdir -p "$HOME/.android"
+            keytool -genkey -v -keystore "$HOME/.android/debug.keystore" \
+              -storepass android -alias androiddebugkey -keypass android \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+      - name: Build
+        run: |
+          set -o pipefail
+          ninja -C out/android-arm_gold cobalt_install 2>&1 | tee build.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: cobalt-api23-apk
+          path: out/android-arm_gold/cobalt.apk
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore

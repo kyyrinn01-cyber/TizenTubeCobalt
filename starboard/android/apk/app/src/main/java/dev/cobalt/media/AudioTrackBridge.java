@@ -420,6 +420,9 @@ public class AudioTrackBridge {
       Log.e(TAG, "Unable to call getUnderrunCount() with NULL audio track.");
       return 0;
     }
+    if (Build.VERSION.SDK_INT < 24) {
+      return 0;
+    }
     return audioTrack.getUnderrunCount();
   }
 

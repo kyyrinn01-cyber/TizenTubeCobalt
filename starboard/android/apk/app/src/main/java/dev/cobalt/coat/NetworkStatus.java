@@ -21,6 +21,8 @@ import android.net.ConnectivityManager;
 import android.net.ConnectivityManager.NetworkCallback;
 import android.net.Network;
 import android.net.NetworkCapabilities;
+import android.net.NetworkRequest;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import dev.cobalt.util.Log;
@@ -44,7 +46,9 @@ public class NetworkStatus {
 
     @Override
     public void onLost(Network network) {
-      this.networkStatus.sendStatusChange(false);
+      // Before API 24 the callback watches every network, so losing one may not mean offline.
+      this.networkStatus.sendStatusChange(
+          Build.VERSION.SDK_INT < 24 && this.networkStatus.isConnected());
     }
 
     @Override
@@ -74,13 +78,25 @@ public class NetworkStatus {
         (ConnectivityManager) appContext.getSystemService(Context.CONNECTIVITY_SERVICE);
     Log.i(TAG, "Opening NetworkStatus");
     networkCallback = new CobaltNetworkCallback(this, mainHandler);
-    connectivityManager.registerDefaultNetworkCallback(networkCallback);
+    registerCallback();
     callbackAdded = true;
+  }
+
+  private void registerCallback() {
+    if (Build.VERSION.SDK_INT >= 24) {
+      connectivityManager.registerDefaultNetworkCallback(networkCallback);
+    } else {
+      NetworkRequest request =
+          new NetworkRequest.Builder()
+              .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+              .build();
+      connectivityManager.registerNetworkCallback(request, networkCallback);
+    }
   }
 
   public void beforeStartOrResume() {
     if (connectivityManager != null && !callbackAdded) {
-      connectivityManager.registerDefaultNetworkCallback(networkCallback);
+      registerCallback();
       callbackAdded = true;
     }
   }

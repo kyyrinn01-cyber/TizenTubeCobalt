@@ -23,7 +23,6 @@ import static dev.cobalt.media.Log.TAG;
 import android.media.AudioFormat;
 import android.media.MediaCodec;
 import android.media.MediaCodec.CryptoInfo;
-import android.media.MediaCodec.CryptoInfo.Pattern;
 import android.media.MediaCodecInfo;
 import android.media.MediaCodecInfo.CodecCapabilities;
 import android.media.MediaCodecInfo.VideoCapabilities;
@@ -977,7 +976,12 @@ class MediaCodecBridge {
           numSubSamples, numBytesOfClearData, numBytesOfEncryptedData, keyId, iv, cipherMode);
 
       if (cipherMode == MediaCodec.CRYPTO_MODE_AES_CBC) {
-        cryptoInfo.setPattern(new Pattern(blocksToEncrypt, blocksToSkip));
+        if (Build.VERSION.SDK_INT >= 24) {
+          Api24.setPattern(cryptoInfo, blocksToEncrypt, blocksToSkip);
+        } else if (blocksToEncrypt != 0 || blocksToSkip != 0) {
+          Log.e(TAG, "Pattern encryption needs API 24.");
+          return MediaCodecStatus.ERROR;
+        }
       } else if (blocksToEncrypt != 0 || blocksToSkip != 0) {
         Log.e(TAG, "Pattern encryption only supported for 'cbcs' scheme (CBC mode).");
         return MediaCodecStatus.ERROR;
@@ -1228,4 +1232,11 @@ class MediaCodecBridge {
 
   private native void nativeOnMediaCodecFrameRendered(
       long nativeMediaCodecBridge, long presentationTimeUs, long renderAtSystemTimeNs);
+
+  @androidx.annotation.RequiresApi(24)
+  private static final class Api24 {
+    static void setPattern(CryptoInfo info, int encrypt, int skip) {
+      info.setPattern(new CryptoInfo.Pattern(encrypt, skip));
+    }
+  }
 }

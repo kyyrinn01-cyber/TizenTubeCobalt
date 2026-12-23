@@ -14,13 +14,16 @@
 
 package dev.cobalt.util;
 
-import java.util.function.Supplier;
-
 /**
  * Generic holder class to turn null checks into a known RuntimeException. Access is synchronized,
  * so access from multiple threads is safe.
  */
 public class SynchronizedHolder<T, E extends RuntimeException> {
+  /** Stand-in for java.util.function.Supplier, which needs API 24. */
+  public interface Supplier<E> {
+    E get();
+  }
+
   private T value;
   private final Supplier<E> exceptionSupplier;
 
