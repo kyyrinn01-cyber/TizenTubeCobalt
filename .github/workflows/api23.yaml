@@ -15,7 +15,7 @@ jobs:
         run: |
           mkdir -p "$GITHUB_WORKSPACE/Android"
           echo "ANDROID_HOME=$GITHUB_WORKSPACE/Android" >> $GITHUB_ENV
-          echo "ANDROID_SDK_ROOT=" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$GITHUB_WORKSPACE/Android" >> $GITHUB_ENV
           echo "PYTHONPATH=$GITHUB_WORKSPACE" >> $GITHUB_ENV
       - name: Install GN
         run: |
