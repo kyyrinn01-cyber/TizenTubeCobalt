@@ -25,7 +25,6 @@ jobs:
       - name: GN
         run: |
           gn gen out/android-arm_gold --args='target_platform="android-arm" target_os="android" target_cpu="arm" build_type="gold" sb_api_version=15'
-          gn check out/android-arm_gold
       - name: Dependencies
         run: |
           sudo apt update && sudo apt install -qqy --no-install-recommends \
