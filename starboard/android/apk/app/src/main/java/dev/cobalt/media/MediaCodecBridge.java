@@ -37,7 +37,6 @@ import dev.cobalt.util.UsedByNative;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.Locale;
-import java.util.Optional;
 
 /** A wrapper of the MediaCodec class. */
 @SuppressWarnings("unused")
@@ -256,7 +255,7 @@ class MediaCodecBridge {
     private int mStatus;
     // May be null if mStatus is not MediaCodecStatus.OK.
     private MediaFormat mFormat;
-    private Optional<Boolean> mFormatHasCropValues = Optional.empty();
+    private Boolean mFormatHasCropValues;
 
     @SuppressWarnings("unused")
     @UsedByNative
@@ -266,15 +265,15 @@ class MediaCodecBridge {
     }
 
     private boolean formatHasCropValues() {
-      if (!mFormatHasCropValues.isPresent() && mFormat != null) {
+      if (mFormatHasCropValues == null && mFormat != null) {
         boolean hasCropValues =
             mFormat.containsKey(KEY_CROP_RIGHT)
                 && mFormat.containsKey(KEY_CROP_LEFT)
                 && mFormat.containsKey(KEY_CROP_BOTTOM)
                 && mFormat.containsKey(KEY_CROP_TOP);
-        mFormatHasCropValues = Optional.ofNullable(hasCropValues);
+        mFormatHasCropValues = hasCropValues;
       }
-      return mFormatHasCropValues.orElse(false);
+      return Boolean.TRUE.equals(mFormatHasCropValues);
     }
 
     @SuppressWarnings("unused")
